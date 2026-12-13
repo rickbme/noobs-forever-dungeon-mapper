@@ -71,6 +71,9 @@ SOFTWARE.
 
 ## Icons
 
+`art/logo/` (the addon's logo) is drawn by `tools/make_logo.py`; its blue portal is cut from the maintainer's picture
+below.
+
 `art/icons/dungeon-portal.png` (the blue portal the world map's fallback entrance icons are cut from) was supplied
 by the project maintainer for this addon. The addon prefers the game's own Dungeon and Raid icons when the
 client has them.
