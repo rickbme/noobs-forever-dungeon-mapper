@@ -58,6 +58,9 @@ Inside a dungeon, run these once and then play normally:
 
 ## Releasing
 
+CurseForge (Beta files, uploaded only when started by hand and approved): see [curseforge.md](curseforge.md).
+
+
 1. Bump `## Version:` in `NoobsForeverDungeonMapper/NoobsForeverDungeonMapper.toc` and commit.
 2. With the maintainer's go-ahead, tag it: `git tag v0.1.0-beta && git push origin v0.1.0-beta`.
 3. The `release` workflow checks the tag matches the TOC version, runs the checks, zips

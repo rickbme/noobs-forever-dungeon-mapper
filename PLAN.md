@@ -301,3 +301,12 @@ Feedback from guild testers, and what was done:
   attaches `NoobsForeverDungeonMapper-Setup-<version>.exe`, README and developer docs). The test workflow now builds the
   installer on every push and keeps the `.exe` as a 14-day artifact, so it can be tried on a real install before a
   release. Still unchecked: the wizard by eye, a real install, and the addon loading afterwards.
+
+## Status 2026-12-12 (CurseForge prepared)
+
+- Prepared, not published: `tools/package.py --curseforge` (zip with only the addon folder), `tools/curseforge.py`
+  (adapted from OpenMap, MIT: dry run, beta/alpha from the tag, changelog from commit subjects, game version from the
+  toc's Interface), a `curseforge` job in the release workflow that only runs when started by hand and approved in the
+  `curseforge` environment, and docs/curseforge.md (setup steps for the maintainer, listing text). Waiting on: the
+  maintainer creating the project (and opting out of author rewards, per Reyes' non-commercial terms), the project id in
+  the toc, and optionally the `CF_API_KEY` secret and the environment.

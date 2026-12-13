@@ -1,13 +1,22 @@
 name: release
 # A version tag (v0.1.0-beta ...) builds the addon zip, makes the GitHub release, then adds the Windows installer.
-# Pushing a tag needs the maintainer's go-ahead (docs/development.md). No CurseForge upload here.
+# Pushing a tag needs the maintainer's go-ahead (docs/development.md).
+# CurseForge is a separate step: a tag never uploads there. Only Actions > release > Run workflow, with the tag,
+# runs the curseforge job, and only after the maintainer approves it in the "curseforge" environment
+# (docs/curseforge.md).
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release's tag, already pushed (v0.2.8-beta): upload it to CurseForge"
+        required: true
 permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write             # the GitHub release and its zip
@@ -31,6 +40,7 @@ jobs:
 
   # The Windows installer, added to the release made above. The zip stays for players who don't want it.
   installer:
+    if: github.event_name == 'push'
     needs: build
     runs-on: windows-latest
     permissions:
@@ -49,3 +59,27 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DAppVersion=$version" installer\NoobsForeverDungeonMapper.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           gh release upload $env:TAG "dist\NoobsForeverDungeonMapper-Setup-$version.exe"
+
+  # CurseForge, by hand only and only once approved: the "curseforge" environment (Settings > Environments) must
+  # list the maintainer as a required reviewer. A dry run first: it fails before uploading if anything is off.
+  curseforge:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: curseforge
+    env:
+      TAG: ${{ inputs.tag }}
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      CF_GAME_VERSIONS: ${{ vars.CF_GAME_VERSIONS }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0          # the tags, for the changelog
+          persist-credentials: false
+      - run: sudo apt-get install -y lua5.1
+      - run: for f in NoobsForeverDungeonMapper/*.lua NoobsForeverDungeonMapper/Data/*.lua; do luac5.1 -p "$f"; done
+      - run: python3 -P tools/test/lint.py
+      - run: lua5.1 tools/test/harness.lua
+      - run: python3 -P tools/package.py "$TAG" --curseforge
+      - run: python3 -P tools/curseforge.py "$TAG" --dry-run
+      - run: python3 -P tools/curseforge.py "$TAG"

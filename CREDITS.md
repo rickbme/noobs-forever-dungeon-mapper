@@ -12,6 +12,7 @@ Where a file is adapted from OpenMap, its first lines say so. So far:
 | File | Adapted from |
 | --- | --- |
 | `tools/test/lint.py` | `tools/offline-test/lint.py` |
+| `tools/curseforge.py` | `tools/package/curseforge.py` (CurseForge upload) |
 | `tools/casc/casc.py` | `tools/casc/casc.py` |
 | `tools/map-dungeons/minimap.py`, `minimap.json` | `tools/map-dungeons/minimap.py`, `minimap.json` (floors for Ruins of Lordaeron and The Hall of Thanes are OpenMap's; City of Dalaran is ours) |
 | `tools/map-dungeons/drawn.py` | `tools/map-dungeons/drawn.py` (turns Reyes' maps into tiles) |

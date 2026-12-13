@@ -2,6 +2,10 @@
 NoobsForeverDungeonMapper folder (no code, tools or docs) and a HOW-TO-INSTALL.txt.
 
     python3 -P tools/package.py v0.1.0-beta
+    python3 -P tools/package.py v0.1.0-beta --curseforge
+
+--curseforge builds dist/NoobsForeverDungeonMapper-<tag>-curseforge.zip instead: the addon folder alone, as
+CurseForge wants it (its app unpacks the zip straight into AddOns, so nothing else may sit beside the folder).
 
 The tag must equal "v" + the toc's `## Version:`, so a release can't ship under the wrong number.
 """
@@ -47,17 +51,21 @@ SKIP = {".DS_Store", "Thumbs.db"}
 
 
 def main():
-    if len(sys.argv) != 2:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    curseforge = "--curseforge" in sys.argv[1:]
+    if len(args) != 1:
         sys.exit(__doc__)
-    tag = sys.argv[1]
+    tag = args[0]
     if tag != "v" + toc_version():
         sys.exit("tag %s doesn't match the toc version v%s" % (tag, toc_version()))
     out_dir = os.path.join(ROOT, "dist")
     os.makedirs(out_dir, exist_ok=True)
-    out = os.path.join(out_dir, "%s-%s.zip" % (ADDON, tag))
+    out = os.path.join(out_dir, "%s-%s%s.zip" % (ADDON, tag, "-curseforge" if curseforge else ""))
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        # a plain-text note first, then ONLY the addon folder (players copy that folder into AddOns)
-        z.writestr("HOW-TO-INSTALL.txt", INSTALL.replace("\n", "\r\n") % {"tag": tag})
+        # a plain-text note first (not for CurseForge), then ONLY the addon folder (players copy that folder
+        # into AddOns)
+        if not curseforge:
+            z.writestr("HOW-TO-INSTALL.txt", INSTALL.replace("\n", "\r\n") % {"tag": tag})
         for base, dirs, files in os.walk(os.path.join(ROOT, ADDON)):
             dirs[:] = sorted(d for d in dirs if d != "__pycache__")
             for name in sorted(files):
