@@ -13,7 +13,9 @@ Nothing reaches CurseForge unless the maintainer starts it and approves it (AGEN
 2. **Create the project.** Game: World of Warcraft. Type: Addons. Then fill in:
    - **Name:** Noobs Forever Dungeon Mapper
    - **Summary** and **Description:** copy them from the "Listing text" section below.
-   - **Categories:** Map & Minimap (main), and a second one that fits, such as a dungeons or boss one if offered.
+   - **Categories:** Map & Minimap (main); Boss Encounters as an additional one. Not Artwork (that is for UI art
+     and texture packs).
+   - **Allow Comments:** on (the description asks players to report problems in the comments).
    - **License:** MIT License.
    - **Source code:** https://github.com/rickbme/noobs-forever-dungeon-mapper
    - **Issues:** https://github.com/rickbme/noobs-forever-dungeon-mapper/issues
@@ -76,8 +78,9 @@ put the result in the Discord post.
 
 ### Summary (one line)
 
-> Dungeon maps that open by themselves, boss kill tracking, a world map with every dungeon entrance, and boss
-> pins shared with your guild. Made for WoW Forever.
+> Dungeon maps for WoW Forever that open by themselves when you walk in, with boss pins and kill tracking.
+
+(CurseForge wants one clear English sentence here.)
 
 ### Description (paste into the project's description, Markdown)
 
