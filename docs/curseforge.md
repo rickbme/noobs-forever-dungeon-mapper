@@ -17,8 +17,8 @@ Nothing reaches CurseForge unless the maintainer starts it and approves it (AGEN
    - **License:** MIT License.
    - **Source code:** https://github.com/rickbme/noobs-forever-dungeon-mapper
    - **Issues:** https://github.com/rickbme/noobs-forever-dungeon-mapper/issues
-   - **Logo:** `art/logo/painted-portal-400.png` (painted) or `art/logo/logo-400.png` (400 x 400; `logo-1024.png` if it asks for bigger). `logo-icon-*` is the same
-     without the NOOBS FOREVER banner. Made by `tools/make_logo.py`.
+   - **Logo:** `art/logo/painted-portal-400.png` (400 x 400; `painted-portal-1024.png` if it asks for bigger).
+     The guild's chosen logo. The other files in `art/logo/` are spares.
 3. **Author rewards: opt out** (or ask Santiago Reyes first). His maps may only be used in non-commercial projects,
    and CurseForge's rewards pay authors for downloads. Opting this project out keeps us clearly inside his terms.
 4. **Wait for approval.** CurseForge reviews new projects before they go public; it can take a few days. You can

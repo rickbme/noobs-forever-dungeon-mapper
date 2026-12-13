@@ -1,5 +1,7 @@
 # Noobs Forever Dungeon Mapper
 
+<img src="art/logo/painted-portal-400.png" alt="Noobs Forever Dungeon Mapper logo" width="200" align="right">
+
 A World of Warcraft: Forever addon from the **Noobs Forever** guild that opens the dungeon's map as soon as
 you walk into a dungeon. It shows every floor, numbered boss pins, and which bosses you have already killed.
 Work in progress (beta): it has not been tested in the live game yet.
