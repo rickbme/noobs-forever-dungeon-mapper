@@ -313,3 +313,5 @@ Feedback from guild testers, and what was done:
 
 - 2026-12-12: CurseForge project created by the maintainer, id 1871280 (in the toc as `## X-Curse-Project-ID`); the
   v0.2.7-beta CurseForge zip uploaded by hand as Beta for game version 1.60.1, awaiting moderator approval.
+- 2026-12-12: GitHub upload set up: secret `CF_API_KEY` and the `curseforge` environment (required reviewer: rickbme).
+  Next release: tag, then Actions > release > Run workflow with the tag, approve.
