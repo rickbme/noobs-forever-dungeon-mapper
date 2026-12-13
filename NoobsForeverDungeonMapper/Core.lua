@@ -29,6 +29,8 @@ ns.DEFAULTS = {
     placer = false,       -- mapmaker mode: click a boss, then the map, to place its pin
     guildPins = {},       -- [instanceID] = { [boss name] = { floor, x, y } } pasted in from the guild's shared pins
     retract = {},         -- [instanceID] = { [boss name] = true }: pins removed after being sent, to withdraw on the next Share
+    guildShare = true,    -- send my boss pins to guildmates with the addon (hidden guild addon messages)
+    syncPins = {},        -- [instanceID] = { [boss name] = { [contributor code] = { floor, x, y } } } from guildmates
     sentPins = {},        -- [instanceID] = { [boss name] = "floor|x|y" } as of the last time the player marked them sent
     bossPlaces = {},      -- [instanceID] = { [boss name] = { floor, x, y } } placed by this player
     welcomed = false,     -- the first-run popup has been shown
@@ -416,6 +418,8 @@ SlashCmdList.NOOBSFOREVERDUNGEONMAPPER = function(msg)
         ns.ToggleOptions()
     elseif cmd == "welcome" or cmd == "help" then
         ns.ShowWelcome(true)
+    elseif cmd == "collect" then
+        ns.ShowShareWindow("everyone")
     elseif cmd == "probe" then
         ns.Probe(arg)
     elseif cmd == "scale" and tonumber(arg) then

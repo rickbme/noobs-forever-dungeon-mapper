@@ -282,3 +282,15 @@ Feedback from guild testers, and what was done:
   Share (cleared by "I've sent these"; a new pin for the boss cancels it). `tools/ingest_pins.py` applies withdrawals and
   gained `--explain`, `--min-agree N`, `--ignore SPEC` (tools/pins/ignore.txt). Redundancy rule: the agreeing majority wins,
   a boss nobody agrees on is left out, release publicly with `--min-agree 2`. See docs/boss-pins.md.
+
+## Status 2026-12-12 (guild sync)
+
+- Review after a break: no new defects found; main gap was out-of-game effort for players. Recommendations recorded:
+  guild sync (done below), passive data (kill order, area names, error log) over the same channel, version notice
+  (done), fewer prompts, hide map in combat, merge the Windows installer branch, CurseForge for auto-updates.
+- `GuildSync.lua`: pins shared over hidden GUILD addon messages (prefix NFDM): P/R per change, V hello + Q request on
+  login, answers after a random 2-15 s, one message a second, held in combat, retried when refused. Received pins kept
+  per contributor (`syncPins`); guild layer = `ns.SyncConsensus` (same rule as the merge tool) or an imported pin; own pins
+  win. Version notice once per session. `/fd collect` lists every known pin for the maintainer. Option `guildShare`.
+- Unverified in game: that Forever delivers GUILD addon messages (the API exists in its UI source), and whether it
+  blocks them inside instances.

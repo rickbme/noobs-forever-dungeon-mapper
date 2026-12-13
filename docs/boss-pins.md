@@ -4,6 +4,31 @@ Many bosses have no pin yet (the Stockade, Ragefire Chasm, Scarlet Monastery, Sc
 Players who have run them know where the bosses are, so the addon lets them place pins and share them. This is
 how those pins get from a player's game into everyone's.
 
+## Shared automatically in the game (v0.2.7 and later)
+
+Most players will never copy and paste anything, so the addon now shares pins inside the game:
+
+- When a player places, moves or removes a pin, it is sent as a hidden addon message on the guild channel. Every
+  guildmate online with the addon receives it. Nothing shows in chat. Only the player's own pins are sent, with their
+  random code; no names are stored.
+- On login the addon says hello (its version) and asks guildmates online for their pins. They answer after a random
+  2-15 seconds, so the channel isn't flooded. Messages go out one a second, wait during combat, and are retried if the
+  game refuses one.
+- Received pins are kept per player (`syncPins`) and the map's guild layer shows what most of them agree on (the same
+  rule as the merge tool). A player's own pins always win. Pins pasted with *Import guild pins* fill in where nobody
+  online has shared one.
+- A guildmate on a newer version makes the addon print one line: "A newer version is out", once per session.
+- Option: *Share my boss pins with my guild automatically* (on by default). Turning it off stops sending; pins from
+  others still arrive.
+- **For the maintainer:** `/fd collect` shows every pin your game has received, yours and your guildmates', with
+  their codes, as pin lines. Copy them into a text file and run `tools/ingest_pins.py` on it, as below. That one step
+  gathers the whole guild's work for a release.
+
+Limits: only guildmates who are online at the same time exchange pins (they catch up the next time both are on), and
+whether Forever allows addon messages inside dungeons is unverified; messages that are refused are retried.
+
+The Discord route below still works for anyone who wants it.
+
 ## The short version
 
 1. **A player places pins** in the game (Options > *Help map the bosses*, or the card that asks when they enter a

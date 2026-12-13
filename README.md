@@ -117,6 +117,10 @@ remakes with different layouts, so we place them by hand instead.
 
 ### Help map the bosses
 
+Pins you place are shared with guildmates who have the addon automatically, inside the game (hidden addon
+messages; no names, nothing in chat). You can turn that off in Options. The addon also tells you once if a guildmate
+has a newer version.
+
 How the pins players place get collected and shared is in [docs/boss-pins.md](docs/boss-pins.md).
 
 When you enter a dungeon whose bosses have no pin yet, a small card asks if you'd like to help (once per dungeon

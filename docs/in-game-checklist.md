@@ -144,6 +144,16 @@ map with **Undo**, **Remove pin** and **Done** buttons.
       says nothing is sent automatically. Is it clear? Placing a pin should print only one short line in chat, with the
       longer explanation just the first time.
 
+## 5b. Sharing with the guild in the game (needs two people online, both on v0.2.7 or later)
+
+- [ ] Both log in. Nothing should appear in chat (apart from a "newer version" line if one of you is behind).
+- [ ] Player A places a pin for a boss that has none. Within a few seconds Player B opens that dungeon's map: the pin
+      is there with a purple ring and "From the guild's shared pins" in its tooltip.
+- [ ] Player A removes it. Player B's map loses it.
+- [ ] Inside a dungeon: does it still arrive (the game may hold addon messages there)? If not, does it arrive once A
+      leaves the dungeon?
+- [ ] `/fd collect` (on either) lists both players' pins, each line ending with a six-character code.
+
 ## 6. If something goes wrong
 
 - A red error box: screenshot it, or copy the text. Tell us what you clicked just before.

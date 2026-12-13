@@ -46,6 +46,9 @@ local SETTINGS = {
 }
 
 local TESTER_SETTINGS = {
+    { label = "Share my boss pins with my guild automatically",
+      tip = "Pins you place go to guildmates who have the addon, inside the game, as hidden addon messages. Nothing else is sent: no names, just a random code. You get theirs either way.",
+      get = DB("guildShare", true), set = function(v) ns.db.guildShare = v; if v then ns.SyncSendAllMine() end end },
     { label = "Ask me to help map the bosses when I enter a dungeon",
       tip = "A small card asks once per dungeon (per session) when some of its bosses have no pin on the map yet.",
       get = DB("askToMap", true), set = function(v) ns.db.askToMap = v end },
@@ -177,7 +180,7 @@ local STEPPERS = {
 
 -- The settings that are plain on/off or numbers (not the run data, floors or placed pins).
 local OPTION_KEYS = { "autoOpen", "autoClose", "followProgress", "scale", "opacity", "liveView", "liveScale",
-    "minimapButton", "worldFirst", "route", "placer", "probeLog", "panel", "moveFade", "moveOpacity", "askToMap" }
+    "minimapButton", "worldFirst", "route", "placer", "probeLog", "panel", "moveFade", "moveOpacity", "askToMap", "guildShare" }
 
 local function ResetOptions()
     for _, k in ipairs(OPTION_KEYS) do
@@ -298,7 +301,7 @@ end
 
 local function CreateOptions()
     opt = CreateFrame("Frame", "NoobsForeverDungeonMapperOptions", UIParent, "BackdropTemplate")
-    opt:SetSize(2 * COL_W + 78, 572)
+    opt:SetSize(2 * COL_W + 78, 604)
     opt:SetPoint("CENTER")
     opt:SetFrameStrata("DIALOG")
     opt:SetToplevel(true)

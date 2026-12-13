@@ -29,4 +29,5 @@ MinimapButton.lua
 WorldMap.lua
 Quests.lua
 Fade.lua
+GuildSync.lua
 Options.lua

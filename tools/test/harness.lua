@@ -85,6 +85,14 @@ GameTooltip_Hide = noop
 Minimap = NewWidget()
 UISpecialFrames = {}
 tinsert = table.insert
+-- hidden guild addon messages: remember what is sent; IsInGuild follows game.inGuild
+game.sent = {}
+C_ChatInfo = {
+    RegisterAddonMessagePrefix = function(p) game.prefix = p end,
+    SendAddonMessage = function(prefix, text, chan) game.sent[#game.sent + 1] = { prefix, text, chan } return 0 end,
+}
+function IsInGuild() return game.inGuild end
+function GetAddOnMetadata(_, key) if key == "Version" then return "0.2.7-beta" end end
 -- the game's Options > AddOns registration: keep the page so the tests can look at it
 Settings = {
     RegisterCanvasLayoutCategory = function(panel, name) game.settingsPanel, game.settingsName = panel, name return {} end,
@@ -147,7 +155,7 @@ end
 -- Load the addon like the client does: each file gets (addonName, namespace)
 -------------------------------------------------------------------------------
 local ns = {}
-for _, file in ipairs({ "Data/Dungeons.lua", "Data/DungeonDrawn.lua", "Data/DungeonMinimap.lua", "Data/WorldMaps.lua", "Data/DungeonBosses.lua", "Data/BossPlaces.lua", "Data/Merge.lua", "Data/Anchors.lua", "Core.lua", "Probe.lua", "BossPlacer.lua", "MapFrame.lua", "LiveView.lua", "MinimapButton.lua", "WorldMap.lua", "Quests.lua", "Fade.lua", "Options.lua" }) do
+for _, file in ipairs({ "Data/Dungeons.lua", "Data/DungeonDrawn.lua", "Data/DungeonMinimap.lua", "Data/WorldMaps.lua", "Data/DungeonBosses.lua", "Data/BossPlaces.lua", "Data/Merge.lua", "Data/Anchors.lua", "Core.lua", "Probe.lua", "BossPlacer.lua", "MapFrame.lua", "LiveView.lua", "MinimapButton.lua", "WorldMap.lua", "Quests.lua", "Fade.lua", "GuildSync.lua", "Options.lua" }) do
     local chunk = assert(loadfile("NoobsForeverDungeonMapper/" .. file))
     chunk(ADDON, ns)
 end
@@ -531,6 +539,127 @@ while ns.CanUndoBossPlace() do ns.UndoBossPlace() end
 ns.db.bossPlaces, ns.db.sentPins, ns.db.retract = {}, {}, {}
 ns.db.placer = false
 ns.HideMap()
+
+realPrint("Guild sync: boss pins shared inside the game")
+check(game.prefix == "NFDM", "the addon registers its message prefix")
+game.inGuild, game.sent = true, {}
+ns.db.guildShare, ns.db.placer = true, true
+ns.ShowDungeon(389, 1)
+local og = ns.Dungeons[389].bosses[1]
+ns.StartPlacing(1); ns.PlaceAt(0.25, 0.4)
+local lastSent = game.sent[#game.sent]
+check(lastSent and lastSent[1] == "NFDM" and lastSent[3] == "GUILD"
+    and lastSent[2] == ("P~389~1~0.2500~0.4000~%s~%s"):format(ns.Contributor(), og.name), "placing a pin sends it to the guild")
+ns.ClearBossPlace(389, og)
+check(game.sent[#game.sent][2] == ("R~389~%s~%s"):format(ns.Contributor(), og.name), "removing it sends a removal")
+game.inGuild = false
+local before = #game.sent
+ns.StartPlacing(1); ns.PlaceAt(0.3, 0.3)
+check(#game.sent == before, "nothing is sent when not in a guild")
+ns.ClearBossPlace(389, og)
+game.inGuild, ns.db.guildShare = true, false
+before = #game.sent
+ns.StartPlacing(1); ns.PlaceAt(0.3, 0.3)
+check(#game.sent == before, "nothing is sent with the option off")
+ns.ClearBossPlace(389, og)
+ns.db.guildShare = true
+game.combat = true
+before = #game.sent
+ns.StartPlacing(1); ns.PlaceAt(0.35, 0.35)
+check(#game.sent == before, "nothing is sent during combat")
+game.combat = false
+Fire("PLAYER_REGEN_ENABLED")
+check(#game.sent == before + 1 and game.sent[#game.sent][2]:find("^P~389~1~0.3500~0.3500~"), "it goes out when combat ends")
+ns.ClearBossPlace(389, og)
+while ns.CanUndoBossPlace() do ns.UndoBossPlace() end
+ns.db.bossPlaces, ns.db.sentPins, ns.db.retract = {}, {}, {}
+
+local function Recv(text, prefix, chan) Fire("CHAT_MSG_ADDON", prefix or "NFDM", text, chan or "GUILD", "Someone-Realm") end
+Recv(("P~389~1~0.6000~0.6000~aaaaaa~%s"):format(og.name))
+check(og.x == 0.6 and og.fromGuild, "a guildmate's pin shows on the map")
+Recv(("P~389~1~0.6200~0.5800~bbbbbb~%s"):format(og.name))
+Recv(("P~389~1~0.1000~0.1000~cccccc~%s"):format(og.name))
+check(math.abs(og.x - 0.61) < 0.001 and math.abs(og.y - 0.59) < 0.001, "with three guildmates the two who agree win and the far one is ignored")
+Recv(("R~389~aaaaaa~%s"):format(og.name))
+check(og.x == nil, "when the guildmates left disagree, nothing is shown")
+Recv(("R~389~cccccc~%s"):format(og.name))
+check(og.x == 0.62, "one guildmate left: their pin shows")
+ns.StartPlacing(1); ns.PlaceAt(0.9, 0.9)
+check(og.x == 0.9 and not og.fromGuild, "your own pin still wins over the guild's")
+ns.ClearBossPlace(389, og)
+check(og.x == 0.62 and og.fromGuild, "and the guild's shows again when you remove yours")
+Recv(("P~389~1~0.5000~0.5000~%s~%s"):format(ns.Contributor(), og.name))
+check(og.x == 0.62, "a message carrying your own code is ignored")
+Recv("P~389~9~0.5~0.5~dddddd~" .. og.name)
+Recv("P~389~1~1.5~0.5~eeeeee~" .. og.name)
+Recv("P~999~1~0.5~0.5~ffffff~Nobody")
+Recv("P~389~1~0.5~0.5~notcode~" .. og.name)
+Recv("garbage")
+Recv(("P~389~1~0.5~0.5~abcabc~%s"):format(og.name), "OTHER")
+Recv(("P~389~1~0.5~0.5~abcabc~%s"):format(og.name), nil, "PARTY")
+local nSync, nPlayers = ns.CountSyncPins()
+check(nSync == 1 and nPlayers == 1, "bad, foreign or non-guild messages are ignored")
+ns.StartPlacing(2); ns.PlaceAt(0.4, 0.4)
+game.sent = {}
+Recv("Q~abcdef")
+check(#game.sent == 1 and game.sent[1][2]:find("^P~389~1~0.4000~0.4000~"), "a guildmate asking gets our own pins (only ours)")
+game.sent = {}
+Recv("Q~abcdef")
+check(#game.sent == 0, "the same guildmate isn't answered again straight away")
+game.sent = {}
+ns.SyncHello()
+check(#game.sent == 2 and game.sent[1][2] == ("V~0.2.7-beta~%s"):format(ns.Contributor()) and game.sent[2][2] == "Q~" .. ns.Contributor(),
+    "saying hello sends our version and asks for pins")
+printed = {}
+Recv("V~0.2.6-beta~abcdef")
+check(#printed == 0, "an older version says nothing")
+Recv("V~0.3.0-beta~abcdef")
+check(printed[1] and printed[1]:find("A newer version (0.3.0-beta) is out", 1, true), "a newer version gets a one-line notice")
+printed = {}
+Recv("V~0.4.0-beta~abcdef")
+check(#printed == 0, "but only once per session")
+check(ns.IsNewerVersion("0.2.10-beta", "0.2.9-beta") and not ns.IsNewerVersion("0.2.7", "0.2.7-beta"), "versions compare as numbers")
+ns.ShowShareWindow("everyone")
+local cw = NoobsForeverDungeonMapperShare
+check(cw.title:GetText() == "Everyone's boss pins" and cw.box:GetText():find("|bbbbbb", 1, true)
+    and cw.box:GetText():find("|" .. ns.Contributor(), 1, true), "/fd collect lists your pins and your guildmates' with their codes")
+SlashCmdList.NOOBSFOREVERDUNGEONMAPPER("collect")
+check(cw:IsShown(), "/fd collect opens it")
+cw:Hide()
+ns.ShowShareWindow()
+check(cw.title:GetText() == "Share my boss pins", "the normal Share window is back to normal afterwards")
+cw:Hide()
+while ns.CanUndoBossPlace() do ns.UndoBossPlace() end
+ns.db.bossPlaces, ns.db.sentPins, ns.db.retract, ns.db.syncPins = {}, {}, {}, {}
+ns.ApplyGuildPins()
+check(og.x == nil, "(cleaned up)")
+game.inGuild, ns.db.placer = false, false
+ns.HideMap()
+
+realPrint("Guild sync paces messages and retries refused ones")
+local timers = {}
+C_Timer = { After = function(delay, fn) timers[#timers + 1] = { delay, fn } end }
+local refuse = 1
+local realSend = C_ChatInfo.SendAddonMessage
+C_ChatInfo.SendAddonMessage = function(prefix, text, chan)
+    if refuse > 0 then refuse = refuse - 1 return 9 end -- the game says no once
+    game.sent[#game.sent + 1] = { prefix, text, chan }
+    return 0
+end
+game.inGuild, game.sent = true, {}
+ns.SyncHello()
+check(#game.sent == 0 and #timers == 1 and timers[1][1] == 5, "a refused message is retried after 5 seconds")
+local tm = table.remove(timers, 1); tm[2]()
+check(#game.sent == 1 and game.sent[1][2]:find("^V~") and #timers == 1 and timers[1][1] == 1, "then it goes out, and the next waits a second")
+tm = table.remove(timers, 1); tm[2]()
+check(#game.sent == 2 and game.sent[2][2]:find("^Q~"), "one message per second")
+tm = table.remove(timers, 1); if tm then tm[2]() end
+timers = {}
+Fire("CHAT_MSG_ADDON", "NFDM", "Q~fedcba", "GUILD", "x")
+check(#timers == 1 and timers[1][1] >= 2 and timers[1][1] <= 15, "answers to a request wait a random 2-15 seconds so the guild isn't flooded")
+C_ChatInfo.SendAddonMessage = realSend
+C_Timer = nil
+game.inGuild, game.sent = false, {}
 
 realPrint("The mouse wheel zooms the world map")
 ns.ShowWorldMap(947)

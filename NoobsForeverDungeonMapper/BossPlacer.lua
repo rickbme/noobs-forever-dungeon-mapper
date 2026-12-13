@@ -30,6 +30,7 @@ local function Apply(instanceID, boss, floor, x, y)
     ns.db.bossPlaces[instanceID][boss.name] = { floor, x, y }
     if ns.db.retract[instanceID] then ns.db.retract[instanceID][boss.name] = nil end -- a new pin replaces the withdrawal
     boss.floor, boss.x, boss.y, boss.fromGuild = floor, x, y, nil
+    if ns.SyncPinChanged then ns.SyncPinChanged(instanceID, boss) end -- tell guildmates in the game
 end
 
 local function Remove(instanceID, boss)
@@ -46,6 +47,7 @@ local function Remove(instanceID, boss)
         boss.fromGuild = boss.original.fromGuild
         boss.original = nil
     end
+    if ns.SyncPinChanged then ns.SyncPinChanged(instanceID, boss) end -- tell guildmates in the game
 end
 
 function ns.SetBossPlace(instanceID, boss, floor, x, y)
@@ -90,14 +92,67 @@ local function ApplyGuild(boss, p)
     end
 end
 
--- At login (and after an import): put the guild's pins on the bosses they fill.
+local function ClearGuild(boss)
+    if boss.original and boss.original.fromGuild then boss.original = {} end -- the player's own pin stays, nothing under it
+    if boss.fromGuild then boss.floor, boss.x, boss.y, boss.fromGuild = nil, nil, nil, nil end
+end
+
+local function Median(t)
+    table.sort(t)
+    local n = #t
+    if n % 2 == 1 then return t[(n + 1) / 2] end
+    return (t[n / 2] + t[n / 2 + 1]) / 2
+end
+
+-- Guildmates' pins for one boss (shared in the game, one per player) -> the one to show, or nil when they disagree.
+-- Same rule as tools/ingest_pins.py: the floor most chose, then the largest group within 0.10 of the map of one
+-- another; if that group is a majority (or there is only one player) its median.
+function ns.SyncConsensus(instanceID, bossName)
+    local per = ns.db.syncPins[instanceID] and ns.db.syncPins[instanceID][bossName]
+    if not per then return nil end
+    local subs = {}
+    for _, p in pairs(per) do subs[#subs + 1] = p end
+    if #subs == 0 then return nil end
+    local count = {}
+    for _, p in ipairs(subs) do count[p[1]] = (count[p[1]] or 0) + 1 end
+    local floor, best
+    for f, n in pairs(count) do
+        if not best or n > best or (n == best and f < floor) then floor, best = f, n end
+    end
+    local pts, group = {}, {}
+    for _, p in ipairs(subs) do if p[1] == floor then pts[#pts + 1] = p end end
+    for _, c in ipairs(pts) do
+        local g = {}
+        for _, q in ipairs(pts) do
+            if math.sqrt((q[2] - c[2]) ^ 2 + (q[3] - c[3]) ^ 2) <= 0.10 then g[#g + 1] = q end
+        end
+        if #g > #group then group = g end
+    end
+    if #subs > 1 and not (#group * 2 > #subs) then return nil end
+    local xs, ys = {}, {}
+    for _, q in ipairs(group) do xs[#xs + 1], ys[#ys + 1] = q[2], q[3] end
+    return { floor, Median(xs), Median(ys) }
+end
+
+-- What the guild layer shows for a boss: guildmates' pins shared in the game first, else an imported pin.
+local function GuildValue(instanceID, bossName)
+    local v = ns.SyncConsensus(instanceID, bossName)
+    if v then return v end
+    local p = ns.db.guildPins[instanceID] and ns.db.guildPins[instanceID][bossName]
+    if p and p[1] and p[2] and p[3] then return p end
+end
+
+function ns.RefreshGuildPin(instanceID, boss)
+    local v = GuildValue(instanceID, boss.name)
+    if v then ApplyGuild(boss, v) else ClearGuild(boss) end
+end
+
+-- At login, and after an import or a guildmate's pin arrives: put the guild's pins on the bosses they fill.
 function ns.ApplyGuildPins()
-    for id, places in pairs(ns.db.guildPins) do
-        local d = ns.Dungeons[id]
-        if d then
-            for _, b in ipairs(d.bosses) do
-                local p = places[b.name]
-                if p and p[1] and p[2] and p[3] then ApplyGuild(b, p) end
+    for id, d in pairs(ns.Dungeons) do
+        for _, b in ipairs(d.bosses) do
+            if b.fromGuild or (b.original and b.original.fromGuild) or GuildValue(id, b.name) then
+                ns.RefreshGuildPin(id, b)
             end
         end
     end
@@ -109,14 +164,10 @@ function ns.CountGuildPins()
     return n
 end
 
+-- Forgets the imported pins (pins guildmates shared in the game stay).
 function ns.ClearGuildPins()
     ns.db.guildPins = {}
-    for _, d in pairs(ns.Dungeons) do
-        for _, b in ipairs(d.bosses) do
-            if b.original and b.original.fromGuild then b.original = {} end -- the player's own pin stays, nothing under it
-            if b.fromGuild then b.floor, b.x, b.y, b.fromGuild = nil, nil, nil, nil end
-        end
-    end
+    ns.ApplyGuildPins()
 end
 
 -- One pasted line -> { id, boss, floor, x, y }. Lines that aren't pin lines (a heading, chat around them) give
@@ -265,10 +316,28 @@ end
 local share
 
 local function RefreshShare()
-    local lines = ns.ExportBossPlaces(share.showAll)
+    local everyone = share.mode == "everyone"
+    local lines = everyone and ns.ExportEveryone() or ns.ExportBossPlaces(share.showAll)
     local total = ns.CountPlacedPins()
     local pages = ns.PinPages(lines)
     share.page = math.max(1, math.min(share.page or 1, math.max(#pages, 1)))
+    share.title:SetText(everyone and "Everyone's boss pins" or "Share my boss pins")
+    share.help:SetShown(not everyone)
+    share.toggle:SetShown(not everyone)
+    share.sent:SetShown(not everyone)
+    if everyone then
+        local n, players = ns.CountSyncPins()
+        share.box:SetText(#lines > 0 and (HEADING .. "\n" .. table.concat(ns.PinPages(lines)[share.page] or {}, "\n")) or "")
+        local pages = ns.PinPages(lines)
+        local text = ("%d pin(s): yours (%d) and %d from %d guildmate(s), shared in the game. Copy them into a text file for tools/ingest_pins.py, or paste them in #addon-data."):format(#lines, total, n, players)
+        if #pages > 1 then text = text .. ("  Page %d of %d."):format(share.page, #pages) end
+        share.status:SetText(text)
+        share.prev:SetShown(#pages > 1)
+        share.next:SetShown(#pages > 1)
+        share.prev:SetEnabled(share.page > 1)
+        share.next:SetEnabled(share.page < #pages)
+        return
+    end
     if #lines == 0 then
         share.box:SetText("")
         share.status:SetText(("No new pins to send: all %d of your pins are marked as sent."):format(total))
@@ -289,8 +358,9 @@ local function RefreshShare()
     share.sent:SetEnabled(#lines > 0)
 end
 
-function ns.ShowShareWindow()
-    if ns.CountPlacedPins() == 0 and ns.CountRetractions() == 0 then
+-- mode "everyone": every pin this player knows of, guildmates' included (/fd collect, for whoever merges pins)
+function ns.ShowShareWindow(mode)
+    if mode ~= "everyone" and ns.CountPlacedPins() == 0 and ns.CountRetractions() == 0 then
         ns.Print("You haven't placed any boss pins yet. Turn on \"Help map the bosses\" in the options first.")
         return
     end
@@ -313,7 +383,9 @@ function ns.ShowShareWindow()
         local title = share:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         title:SetPoint("TOPLEFT", 18, -16)
         title:SetText("Share my boss pins")
+        share.title = title
         local help = share:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        share.help = help
         help:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
         help:SetWidth(420)
         help:SetJustifyH("LEFT")
@@ -350,6 +422,7 @@ function ns.ShowShareWindow()
         share.showAll, share.page = false, 1
     end
     share.page = 1
+    share.mode = mode
     RefreshShare()
     share:Show()
 end
