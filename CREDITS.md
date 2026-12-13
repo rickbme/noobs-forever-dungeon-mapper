@@ -71,8 +71,9 @@ SOFTWARE.
 
 ## Icons
 
-`art/logo/` (the addon's logo) is drawn by `tools/make_logo.py`; its blue portal is cut from the maintainer's picture
-below.
+`art/logo/` (the addon's logo): `logo-*` and `logo-icon-*` are drawn by `tools/make_logo.py` (its blue portal is cut
+from the maintainer's picture below); `painted-*` were made with FLUX.1-dev in ComfyUI (prompt and seeds in
+`art/logo/painted-prompt.txt`).
 
 `art/icons/dungeon-portal.png` (the blue portal the world map's fallback entrance icons are cut from) was supplied
 by the project maintainer for this addon. The addon prefers the game's own Dungeon and Raid icons when the

@@ -1,0 +1,4 @@
+A hand-painted fantasy game addon logo emblem in the style of classic World of Warcraft icon art. A round gold-rimmed shield emblem. Inside it, an old parchment dungeon map with stone rooms and corridors, a glowing dashed golden path leading from a swirling blue magic portal at the bottom left to a small red skull boss marker at the top right. A friendly clumsy little adventurer in an oversized helmet holding the map upside down, looking confused, standing in front of the emblem. Below, a red ribbon banner with the bold gold text "NOOBS FOREVER". Rich painterly textures, warm torchlight, dark stone background, centered composition, clean edges, high detail.
+
+FLUX.1-dev (flux1-dev-fp8.safetensors) in ComfyUI, 1024 x 1024, 28 steps, euler/simple, guidance 3.5.
+Seed 11: painted-portal-*.png. Seed 22: painted-map-*.png. Redraw: tools/comfy_logo.py (reads prompt.txt beside it).
