@@ -21,3 +21,22 @@ jobs:
       - run: lua5.1 tools/test/harness.lua
       - name: The tools at least compile
         run: python3 -m compileall -q tools
+
+  # The Windows installer builds on every push, so a broken script shows up before a release, and the .exe can be
+  # downloaded from the run (Actions > the run > Artifacts) to try on a real install without releasing anything.
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: choco install innosetup -y --no-progress
+      - name: Build the installer (version from the toc)
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q installer\NoobsForeverDungeonMapper.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/NoobsForeverDungeonMapper-Setup-*.exe
+          retention-days: 14

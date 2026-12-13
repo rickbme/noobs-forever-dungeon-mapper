@@ -294,3 +294,10 @@ Feedback from guild testers, and what was done:
   win. Version notice once per session. `/fd collect` lists every known pin for the maintainer. Option `guildShare`.
 - Unverified in game: that Forever delivers GUILD addon messages (the API exists in its UI source), and whether it
   blocks them inside instances.
+
+## Status 2026-12-12 (Windows installer merged)
+
+- Merged the `windows-installer` branch (Inno Setup script `installer/NoobsForeverDungeonMapper.iss`, release job that
+  attaches `NoobsForeverDungeonMapper-Setup-<version>.exe`, README and developer docs). The test workflow now builds the
+  installer on every push and keeps the `.exe` as a 14-day artifact, so it can be tried on a real install before a
+  release. Still unchecked: the wizard by eye, a real install, and the addon loading afterwards.
