@@ -310,3 +310,6 @@ Feedback from guild testers, and what was done:
   `curseforge` environment, and docs/curseforge.md (setup steps for the maintainer, listing text). Waiting on: the
   maintainer creating the project (and opting out of author rewards, per Reyes' non-commercial terms), the project id in
   the toc, and optionally the `CF_API_KEY` secret and the environment.
+
+- 2026-12-12: CurseForge project created by the maintainer, id 1871280 (in the toc as `## X-Curse-Project-ID`); the
+  v0.2.7-beta CurseForge zip uploaded by hand as Beta for game version 1.60.1, awaiting moderator approval.
