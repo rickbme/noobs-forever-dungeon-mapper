@@ -84,7 +84,8 @@ put the result in the Discord post.
 
 ### Description (paste into the project's description, Markdown)
 
-Switch the description editor from *WYSIWYG* to *Markdown* first (the dropdown above the editor), or the
+Paste `docs/curseforge-description.md` (the same text, ready to copy). Switch the description editor from
+*WYSIWYG* to *Markdown* first (tested 2026-12-13: pasting HTML through `</>` did not work) (the dropdown above the editor), or the
 `#` and `[links](...)` show up as plain text. Each paragraph and bullet below is one line on purpose: line breaks
 inside them show up on the page.
 
