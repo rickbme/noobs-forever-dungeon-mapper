@@ -2,7 +2,7 @@
 
 **Walk into a dungeon and its map opens by itself.** Every floor, skull pins for the bosses, and which ones you've already killed. Made by the Noobs Forever guild for WoW Forever, where the game has no dungeon maps of its own.
 
-No typing needed: everything has a button, and every option is in *Esc > Options > AddOns*.
+Every option is in *Esc > Options > AddOns*.
 
 ## What it does
 
