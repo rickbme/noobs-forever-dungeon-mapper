@@ -1,7 +1,6 @@
 # Publishing on CurseForge (as a beta)
 
-CurseForge removes the two things that stop players today: there is no Windows warning (the CurseForge app
-installs the addon, not our `.exe`), and the app keeps the addon updated by itself. We publish as **Beta**
+CurseForge is how most players get the addon: the CurseForge app installs it and keeps it updated by itself. We publish as **Beta**
 files until the guild has tested it more.
 
 Nothing reaches CurseForge unless the maintainer starts it and approves it (AGENTS.md rule 5).
@@ -53,8 +52,7 @@ hold only the addon folder (the normal zip also has `HOW-TO-INSTALL.txt`).
 
 ## Each release
 
-1. Release as usual: bump `## Version:` in the toc, then tag and push (the GitHub release gets the zip and the
-   Windows installer).
+1. Release as usual: bump `## Version:` in the toc, then tag and push (the GitHub release gets the zip).
 2. **To CurseForge, once you approve it:** GitHub > Actions > *release* > *Run workflow*, type the tag
    (`v0.2.8-beta`). The `curseforge` job waits for your approval, runs the checks, builds the CurseForge zip, does a
    dry run (project, game version, file, changelog) and then uploads it as a Beta file (Alpha for `-alpha` tags,

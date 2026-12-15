@@ -315,3 +315,9 @@ Feedback from guild testers, and what was done:
   v0.2.7-beta CurseForge zip uploaded by hand as Beta for game version 1.60.1, awaiting moderator approval.
 - 2026-12-12: GitHub upload set up: secret `CF_API_KEY` and the `curseforge` environment (required reviewer: rickbme).
   Next release: tag, then Actions > release > Run workflow with the tag, approve.
+
+## Status 2026-12-14 (Windows installer removed)
+
+- Removed the Windows installer (Inno Setup script, its release and test jobs, README and developer docs) now that
+  CurseForge installs and updates the addon. It never shipped in a release. GitHub releases keep the addon zip for
+  players who install by hand; the CurseForge upload is unchanged.
