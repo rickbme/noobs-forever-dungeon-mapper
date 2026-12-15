@@ -352,7 +352,7 @@ local WELCOME = table.concat({
     "",
     "|cffffd100In the map:|r click a boss on the list to find it, right-click a boss to tick it off. The blue marker shows the area you are in.",
     "",
-    "|cffffd100Everything can be changed in Options.|r No typing needed.",
+    "|cffffd100Everything can be changed in Options.|r",
 }, "\n")
 
 local function CreateWelcome()

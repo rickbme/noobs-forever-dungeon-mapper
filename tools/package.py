@@ -40,7 +40,7 @@ INSTALL = """HOW TO INSTALL: Noobs Forever Dungeon Mapper %(tag)s
 5. Start the game. At the character screen click "AddOns" and check that
    "Noobs Forever Dungeon Mapper" is ticked.
 6. Walk into a dungeon. The map opens by itself. The map icon on your minimap shows and hides it,
-   and right-click on it opens the options. No typing needed.
+   and right-click on it opens the options.
 
 Problems? Tell us in the Noobs Forever Discord, or open an issue at
 https://github.com/rickbme/noobs-forever-dungeon-mapper/issues

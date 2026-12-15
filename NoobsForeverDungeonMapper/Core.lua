@@ -375,7 +375,7 @@ end)
 
 local HELP = {
     "/fd - show or hide the map (current dungeon, or the last one viewed)",
-    "/fd options - open the options window (no typing needed: right-click the minimap button, then Options)",
+    "/fd options - open the options window (or right-click the minimap button, then Options)",
     "/fd welcome - show the welcome tips again",
     "/fd list - pick any dungeon to view",
     "/fd world - show the world map with every dungeon entrance",
